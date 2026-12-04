@@ -1,0 +1,983 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Bubble Channel Explorer</title>
+<meta name="description" content="3D explorer of a rectangular microchannel carrying bubbles (Fuerstman et al., Lab Chip 2007).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+</head><body>
+<style>
+/* Layout: an instrument bench. A large 3D stage with a part list beside it,
+   then the paper's two readouts (Fig. 1B cross-section, Fig. 7 pressure) side by side. */
+:root {
+  --bg: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #16202a;
+  --muted: #5a6673;
+  --line: #d5dce3;
+  --stage: #e8edf2;
+  --accent: #2c6aa8;
+  --c-slug: #3889d4;
+  --c-body: #8a7ed0;
+  --c-caps: #dc8427;
+  --c-gutter: #13a083;
+  --c-film: #d1428c;
+  --c-wall: #7b8896;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --panel: #161f28; --ink: #e5ecf2; --muted: #98a6b4; --line: #283441;
+    --stage: #0b1117; --accent: #7cb0e8;
+    --c-slug: #58a6ee; --c-body: #a99ef2; --c-caps: #f2a44b; --c-gutter: #31c6a7; --c-film: #f06aaf; --c-wall: #8796a6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --panel: #161f28; --ink: #e5ecf2; --muted: #98a6b4; --line: #283441;
+  --stage: #0b1117; --accent: #7cb0e8;
+  --c-slug: #58a6ee; --c-body: #a99ef2; --c-caps: #f2a44b; --c-gutter: #31c6a7; --c-film: #f06aaf; --c-wall: #8796a6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+header.top { display: flex; flex-direction: column; gap: 4px; }
+.eyebrow { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); }
+.lede a { color: var(--accent); }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+button {
+  font: inherit; font-size: 13.5px; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+.seg button { border-radius: 0; }
+button:hover { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.slider { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+.slider input { width: 150px; accent-color: var(--accent); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+
+.mode-note { margin: 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c-gutter); border-radius: 8px; max-width: 100%; }
+.mode-note b { font-weight: 600; }
+
+/* stage */
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+.stage {
+  position: relative; min-width: 0; height: clamp(360px, 52vw, 560px);
+  background: var(--stage); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  touch-action: none;
+}
+.stage canvas { display: block; }
+.hint {
+  position: absolute; left: 12px; top: 10px; margin: 0; font-size: 12.5px; color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 4px 8px; border-radius: 6px; pointer-events: none;
+}
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.tag {
+  pointer-events: auto; cursor: pointer; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.2;
+  padding: 2px 7px; border-radius: 5px; color: var(--panel); white-space: nowrap; user-select: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+}
+.tag.dim { opacity: 0.35; }
+.tag.dimension { background: transparent; color: var(--ink); box-shadow: none; font-weight: 500; font-size: 13px; cursor: default; }
+
+aside.info { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.parts button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; }
+.parts button[aria-pressed="true"] { background: var(--panel); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 19px; font-weight: 600; text-wrap: balance; }
+.card p { margin: 0 0 10px; }
+.card p:last-child { margin-bottom: 0; }
+.eq { font-family: var(--font-mono); font-size: 13px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); border-radius: 6px; padding: 8px 10px; overflow-x: auto; }
+.eq-k { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.refs { font-size: 12.5px; color: var(--muted); }
+.reset { align-self: flex-start; font-size: 12.5px; padding: 4px 10px; }
+
+/* readouts */
+.readouts { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; }
+figure.card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figcaption { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+figcaption span { display: block; font-family: var(--font-body); font-weight: 400; font-size: 13px; color: var(--muted); }
+#xsec { width: 100%; height: auto; max-width: 100%; }
+#xsec .part { cursor: pointer; }
+#xsec text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+#xsec .dimtext { font-size: 12px; font-weight: 500; }
+.plotbox { position: relative; width: 100%; height: 240px; }
+#plot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shares { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.shares span { display: inline-flex; align-items: center; gap: 6px; }
+
+footer.notes { font-size: 13px; color: var(--muted); max-width: 90ch; display: flex; flex-direction: column; gap: 6px; }
+footer.notes p { margin: 0; }
+footer.notes a { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .readouts { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 380px; }
+}
+@media (max-width: 480px) {
+  .parts { grid-template-columns: 1fr; }
+  .slider input { width: 110px; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">BioMicrofluidics project paper · Fuerstman et al., Lab Chip 2007</p>
+    <h1>Bubble Channel Explorer</h1>
+    <p class="lede">A long gas bubble moving through a rectangular PDMS channel, as modeled in
+      <a href="https://doi.org/10.1039/b706549c" target="_blank" rel="noopener">“The pressure drop along rectangular microchannels containing bubbles”</a>.
+      Drag to rotate, scroll or pinch to zoom, and click any part to see what the paper calls it.</p>
+  </header>
+
+  <section class="controls" aria-label="Controls">
+    <div class="ctl">
+      <span class="ctl-label" id="mode-l">Liquid</span>
+      <div class="seg" role="group" aria-labelledby="mode-l">
+        <button id="m-none" data-mode="none" aria-pressed="true">No surfactant</button>
+        <button id="m-tw100" data-mode="tw100" aria-pressed="false">Tween-20 · 100×CMC</button>
+        <button id="m-tw1000" data-mode="tw1000" aria-pressed="false">Tween-20 · 1000×CMC</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label class="ctl-label" for="hw">Aspect ratio H/W</label>
+      <div class="slider">
+        <input id="hw" type="range" min="0.20" max="0.75" step="0.01" value="0.35">
+        <span class="mono" id="hw-out">0.35 · a = 15.4</span>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="view-l">View</span>
+      <div class="row" role="group" aria-labelledby="view-l">
+        <button id="v-oblique" data-view="oblique">Like Fig. 1A</button>
+        <button id="v-top" data-view="top">Top</button>
+        <button id="v-side" data-view="side">Side</button>
+        <button id="v-end" data-view="end">Down the channel</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label" id="opt-l">Show</span>
+      <div class="row" role="group" aria-labelledby="opt-l">
+        <button id="play" aria-pressed="true">Moving</button>
+        <button id="follow" aria-pressed="false">Follow bubble</button>
+        <button id="labels" aria-pressed="true">Labels</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="mode-note" id="mode-note"></p>
+
+  <section class="bench">
+    <div class="stage" id="stage">
+      <p class="hint">Dots are tracer particles in the liquid. Teal dots are passing through a gutter.</p>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <aside class="info">
+      <div class="parts" id="parts" role="group" aria-label="Parts of the model"></div>
+      <div class="card" id="info" aria-live="polite">
+        <h2 id="i-title"></h2>
+        <p id="i-what"></p>
+        <div class="eq"><span class="eq-k">In the model</span><span id="i-model"></span></div>
+        <p id="i-note" style="margin-top:10px"></p>
+        <p class="refs" id="i-refs"></p>
+      </div>
+      <button class="reset" id="reset" hidden>Show all parts</button>
+    </aside>
+  </section>
+
+  <section class="readouts">
+    <figure class="card">
+      <figcaption>Cross-section through the body<span>Looking down the channel, as in Fig. 1B (p. 3). Click a region.</span></figcaption>
+      <svg id="xsec" viewBox="0 0 340 200" role="img" aria-label="Cross-section of the bubble in the channel showing four thin films along the walls and four gutters in the corners"></svg>
+    </figure>
+    <figure class="card">
+      <figcaption>Pressure along the channel<span>Qualitative, like Fig. 7 (p. 10): where does the pressure fall as the bubbles move through?</span></figcaption>
+      <div class="plotbox"><canvas id="plot" aria-label="Pressure profile along the channel"></canvas></div>
+      <div class="shares mono" id="shares"></div>
+    </figure>
+  </section>
+
+  <footer class="notes">
+    <p>Schematic, not to scale. The channel is drawn 12 widths long, while the real branches were 2–4 mm, that is 20–40 widths (p. 5). The thin films are drawn much thicker than they are, and the tracer motion is a simplified picture of Fig. 1C and 1D (p. 3).</p>
+    <p>The pressure curve uses eqn 14 (p. 4) with the paper's fitted b and c, a from eqn 3 (p. 2) and Ca = 10⁻³ (p. 2). Page numbers are PDF pages of <i>Bubble channel.pdf</i> in your Lecture 11 Notes folder.</p>
+    <p>Source: M. J. Fuerstman, A. Lai, M. E. Thurlow, S. S. Shevkoplyas, H. A. Stone, G. M. Whitesides, <i>Lab Chip</i> 2007, 7, 1479–1489,
+      <a href="https://doi.org/10.1039/b706549c" target="_blank" rel="noopener">doi:10.1039/b706549c</a>.</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------------- content from the paper ----------------
+  const PARTS = {
+    slug: {
+      name: 'Liquid slugs', token: '--c-slug',
+      title: 'Liquid slugs (the “nb” regions)',
+      what: 'The stretches of channel between bubbles, from the tip of one cap to the tip of the next. Here the liquid fills the whole cross-section and flows as if no bubble were there, so it follows the ordinary single-phase law for a rectangular channel.',
+      model: 'ΔP<sub>nb</sub> = <i>a μ V</i><sub>nb</sub> (<i>L</i><sub>Total</sub> − <i>L</i><sub>cap-to-cap</sub>) / <i>H</i><sup>2</sup> &nbsp;(eqn 8)',
+      note: 'The slug length is what the bubbles leave free: <i>L</i><sub>nb</sub> = <i>L</i><sub>Total</sub> − <i>L</i><sub>cap-to-cap</sub> (eqn 7).',
+      refs: 'Abstract p. 1; region (i) p. 2; eqns 5–8 p. 3.'
+    },
+    body: {
+      name: 'Body', token: '--c-body',
+      title: 'Body of the bubble',
+      what: 'The straight middle part of the bubble, between its two end-caps. In cross-section it is a rounded rectangle, flat against the walls with rounded corners. The body region also contains the four gutters and the four thin films that run alongside the gas.',
+      model: 'ΔP<sub>body</sub> = <i>b μ V</i><sub>nb</sub> <i>L</i><sub>body</sub> / <i>H</i><sup>2</sup> &nbsp;(eqn 10)',
+      note: 'The pressure inside the gas is uniform, so ΔP<sub>body</sub> is the drop in the liquid along the gutters and films. It grows with the total body length, <i>L</i><sub>body</sub> = sum of all body lengths in a branch (Fig. 2D: L<sub>1</sub> + L<sub>2</sub>).',
+      refs: 'Region (ii) p. 2; definition and eqns 9–10 p. 3; Fig. 2D p. 4.'
+    },
+    caps: {
+      name: 'End-caps', token: '--c-caps',
+      title: 'End-caps (front and rear)',
+      what: 'The two curved ends of each bubble, the front cap (head) and the rear cap (tail). At Ca ≈ 10⁻³ their curvature is nearly constant. The pressure drop comes from the transition zone where the curved cap meets the thin film (Bretherton’s result for round tubes, extended to rectangles by Wong et al.).',
+      model: 'ΔP<sub>caps</sub> = ΔP<sub>caps,i</sub> + ΔP<sub>caps,ii</sub> = <i>c n γ</i> Ca<sup>2/3</sup> / <i>H</i> &nbsp;(eqn 11)',
+      note: 'It counts bubbles (<i>n</i>), not their length. <i>L</i><sub>cap-to-cap</sub> is measured from the tip of the front cap to the tip of the rear cap (Fig. 2E: L<sub>3</sub> + L<sub>4</sub>).',
+      refs: 'Ca and cap curvature p. 2; eqn 11 p. 3–4; Fig. 1A p. 3; Fig. 2E p. 4.'
+    },
+    gutter: {
+      name: 'Gutters', token: '--c-gutter',
+      title: 'Gutters',
+      what: 'The four corner channels between the rounded body of the bubble and the sharp corners of the rectangular channel. They run the whole length of the body. A round tube has no corners and so no gutters, which is why these results differ from tube experiments.',
+      model: 'ΔP<sub>body</sub> = <i>b′ μ Q</i><sub>gutter</sub> <i>L</i><sub>body</sub> / <i>H</i><sup>4</sup> &nbsp;(eqn 9), then <i>Q</i><sub>gutter</sub> ≡ <i>d V</i><sub>nb</sub> <i>H</i><sup>2</sup> gives eqn 10',
+      note: 'Liquid can bypass the bubble through them (Fig. 1D). With Tween-20 at 100×CMC the liquid moves 2.1 times faster than the bubble because it slips past through the gutters (Fig. 3). Bubbles shorter than the channel width were left out: they could not form gutters.',
+      refs: 'Abstract p. 1; Fig. 1B and 1D, eqn 9 p. 3; p. 5; Fig. 3 p. 6.'
+    },
+    film: {
+      name: 'Thin films', token: '--c-film',
+      title: 'Thin films',
+      what: 'The four very thin liquid layers between the flat faces of the bubble and the channel walls: top, bottom and the two sides. They keep the gas off the PDMS. The model needs them intact, which is why the channels were made hydrophilic with oxygen plasma.',
+      model: 'Same pressure drop as a gutter (ΔP<sub>body</sub>), but the paper neglects their flow: they are much narrower, so the liquid goes through the gutters instead.',
+      note: 'If a film breaks, the gas wets the wall and the bubble slows or stops. Near the CMC of Tween-20 this happened at random, so the paper has no reliable data there.',
+      refs: 'Definition and Ransohoff & Radke argument p. 3; hydrophilic walls p. 5; dewetting p. 9.'
+    },
+    wall: {
+      name: 'Channel', token: '--c-wall',
+      title: 'The channel',
+      what: 'A PDMS channel with a rectangular cross-section, width W and height H, sealed to a flat PDMS slab after oxygen plasma. Most experiments used 100 µm wide and 34–36 µm tall channels (H/W ≈ 0.35); heights ranged from 20 to 75 µm and widths from 68 to 132 µm.',
+      model: 'Single phase: ΔP = <i>a μ Q L</i> / (<i>W H</i><sup>3</sup>) &nbsp;(eqn 2), with <i>a</i> set by the aspect ratio (eqn 3)',
+      note: 'The slider changes H/W within the paper’s range, 0.20 to 0.75, and recomputes <i>a</i>. The paper found <i>b</i> and <i>c</i> independent of the aspect ratio (Fig. 4C, 5C).',
+      refs: 'Eqns 2–3 p. 2; fabrication and sizes p. 4–5; aspect ratios p. 8.'
+    }
+  };
+  const OVERVIEW = {
+    title: 'Three regions, one pressure drop',
+    what: 'The paper splits the channel into three kinds of region and adds their pressure drops: the liquid slugs between bubbles, the bodies of the bubbles (with their gutters and thin films), and the curved end-caps.',
+    model: 'ΔP<sub>Total</sub> = ΔP<sub>nb</sub> + ΔP<sub>body</sub> + ΔP<sub>caps</sub> &nbsp;(eqn 4)',
+    note: 'Click a part in the drawing, in the cross-section or in the list to see what it is and which term it adds.',
+    refs: 'Abstract p. 1; eqn 4 p. 2; Fig. 1A p. 3.'
+  };
+  const MODES = {
+    none:   { alpha: 1.0, b: 1.3, c: 12, gutterP: 0.0,
+      note: '<b>No surfactant.</b> The bubble moves at almost the speed of the liquid (within 5.4 ± 3.7 %, p. 6), so the liquid cannot get past it. At the rear cap it veers to the walls and slows down (Fig. 1C, p. 3). Fitted <i>b</i> = 1.3 and <i>c</i> = 12 (p. 7): the caps dominate, so the <b>number</b> of bubbles sets the pressure drop.' },
+    tw100:  { alpha: 2.1, b: 96, c: 0, gutterP: 1.0,
+      note: '<b>Tween-20 at 100×CMC (5.9 mM).</b> The liquid moves 2.1 times faster than the bubble (p. 6) and streams past it through the four gutters, as the tracer in Fig. 3B–D shows. Fitted <i>b</i> = 96 and <i>c</i> = 0 (p. 8): the body dominates, so the total bubble <b>length</b> sets the pressure drop.' },
+    tw1000: { alpha: 1.2, b: 48, c: 35, gutterP: 0.22,
+      note: '<b>Tween-20 at 1000×CMC (59 mM).</b> The interface is saturated with surfactant and the gutter flow slows: the liquid is only 1.2 times faster than the bubble (p. 6). Fitted <i>b</i> = 48 and <i>c</i> = 35 (p. 9): the caps matter again.' }
+  };
+
+  // ---------------- geometry constants (units of channel width W) ----------------
+  const W = 1, LCH = 12, LC = 0.45, CA = 1e-3, PERIOD = LCH + 4;
+  const VB = 0.5;                      // bubble speed, widths per second
+  const BUB = [{ len: 3.6, x0: 1.2, k: 0 }, { len: 2.3, x0: 7.4, k: 1 }];
+
+  const state = { hw: 0.35, mode: 'none', playing: !reduceMotion, labels: true, follow: false, selected: null, t: 0 };
+
+  function aFromHW(hw) {
+    return 12 / (1 - (192 * hw / Math.pow(Math.PI, 5)) * Math.tanh(Math.PI / (2 * hw)));
+  }
+  function dims() {
+    const H = state.hw * W, t = 0.05 * H, r = 0.32 * H;
+    return { H, t, r, hy: H / 2 - t, hz: W / 2 - t };
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  // ---------------- three.js setup ----------------
+  const stage = $('#stage'), overlay = $('#overlay');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.localClippingEnabled = true;
+  stage.insertBefore(renderer.domElement, overlay);
+
+  const labelRenderer = new THREE.CSS2DRenderer();
+  labelRenderer.domElement.style.position = 'absolute';
+  labelRenderer.domElement.style.inset = '0';
+  labelRenderer.domElement.style.pointerEvents = 'none';
+  overlay.appendChild(labelRenderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 200);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 1.2;
+  controls.maxDistance = 30;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(3, 6, 5);
+  scene.add(sun);
+
+  const clip = [new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), LCH)];
+  const BASE_OPACITY = { slug: 0.16, body: 0.5, caps: 0.8, gutter: 0.8, film: 0.88, wall: 0.05 };
+  const mats = {};
+  for (const p of Object.keys(PARTS)) {
+    mats[p] = new THREE.MeshStandardMaterial({
+      color: 0x888888, roughness: 0.45, metalness: 0.0, transparent: true,
+      opacity: BASE_OPACITY[p], depthWrite: false, side: THREE.DoubleSide,
+      clippingPlanes: p === 'wall' ? [] : clip
+    });
+  }
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x777777, transparent: true, opacity: 0.85 });
+  const dimMat = new THREE.LineBasicMaterial({ color: 0x777777 });
+
+  // rounded-rectangle cross-section of the bubble (y up, z across)
+  function profile(d, k) {
+    k = k || 6;
+    const pts = [], cy = d.hy - d.r, cz = d.hz - d.r;
+    const centers = [[cy, cz, 0], [cy, -cz, 1], [-cy, -cz, 2], [-cy, cz, 3]];
+    for (const [y0, z0, q] of centers) {
+      for (let i = 0; i <= k; i++) {
+        const th = (q * 90 + 90 * i / k) * Math.PI / 180;
+        pts.push({ y: y0 + d.r * Math.sin(th), z: z0 + d.r * Math.cos(th) });
+      }
+    }
+    return pts;
+  }
+  function tube(xs, ss, prof) {
+    const N = prof.length, pos = [], idx = [];
+    xs.forEach((x, i) => { const s = ss[i]; prof.forEach((p) => pos.push(x, p.y * s, p.z * s)); });
+    for (let i = 0; i < xs.length - 1; i++) {
+      for (let j = 0; j < N; j++) {
+        const a = i * N + j, b = i * N + (j + 1) % N, c = (i + 1) * N + j, e = (i + 1) * N + (j + 1) % N;
+        idx.push(a, c, b, b, c, e);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+  function capGeo(prof, len, front) {
+    const m = 16, xs = [], ss = [];
+    for (let i = 0; i <= m; i++) {
+      const f = i / m * Math.PI / 2;
+      if (!front) { xs.push(LC * (1 - Math.cos(f))); ss.push(Math.max(Math.sin(f), 0.002)); }
+      else { xs.push(len - LC + LC * Math.sin(f)); ss.push(Math.max(Math.cos(f), 0.002)); }
+    }
+    return tube(xs, ss, prof);
+  }
+  function gutterGeo(d, sy, sz, x0, x1) {
+    const a = d.t + d.r, H = d.H, P = [];
+    P.push([W / 2 - a, H / 2], [W / 2, H / 2], [W / 2, H / 2 - a], [W / 2 - d.t, H / 2 - a]);
+    const cz = W / 2 - a, cy = H / 2 - a;
+    for (let i = 1; i <= 8; i++) {
+      const th = i / 8 * Math.PI / 2;
+      P.push([cz + d.r * Math.cos(th), cy + d.r * Math.sin(th)]);
+    }
+    const shape = new THREE.Shape();
+    P.forEach(([u, v], i) => { const U = u * sz, V = v * sy; if (i) shape.lineTo(U, V); else shape.moveTo(U, V); });
+    shape.closePath();
+    const g = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0, bevelEnabled: false, steps: 1 });
+    g.rotateY(-Math.PI / 2);
+    g.translate(x1, 0, 0);
+    return g;
+  }
+  function filmGeos(d, x0, x1) {
+    const a = d.t + d.r, L = x1 - x0, xc = (x0 + x1) / 2, out = [];
+    for (const sy of [1, -1]) { const g = new THREE.BoxGeometry(L, d.t, W - 2 * a); g.translate(xc, sy * (d.H / 2 - d.t / 2), 0); out.push(g); }
+    for (const sz of [1, -1]) { const g = new THREE.BoxGeometry(L, d.H - 2 * a, d.t); g.translate(xc, 0, sz * (W / 2 - d.t / 2)); out.push(g); }
+    return out;
+  }
+
+  const pickables = [];
+  function addMesh(parent, geo, part) {
+    const m = new THREE.Mesh(geo, mats[part]);
+    m.userData.part = part;
+    m.renderOrder = part === 'film' ? 3 : part === 'gutter' ? 3 : part === 'caps' ? 2 : 1;
+    parent.add(m);
+    pickables.push(m);
+    return m;
+  }
+  function clearGroup(g) {
+    for (const c of [...g.children]) {
+      if (c.isMesh || c.isLineSegments) {
+        g.remove(c);
+        c.geometry.dispose();
+        const i = pickables.indexOf(c);
+        if (i >= 0) pickables.splice(i, 1);
+      }
+    }
+  }
+
+  // bubbles
+  const labelEls = [];
+  function makeLabel(text, part, cls) {
+    const el = document.createElement('div');
+    el.className = 'tag' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+    if (part) {
+      el.dataset.part = part;
+      el.addEventListener('click', (e) => { e.stopPropagation(); select(part); });
+    }
+    const obj = new THREE.CSS2DObject(el);
+    labelEls.push({ el, obj, part });
+    return obj;
+  }
+  for (const b of BUB) {
+    b.group = new THREE.Group();
+    scene.add(b.group);
+  }
+  function buildBubbles() {
+    const d = dims(), prof = profile(d);
+    for (const b of BUB) {
+      clearGroup(b.group);
+      const L = b.len;
+      addMesh(b.group, capGeo(prof, L, false), 'caps');
+      addMesh(b.group, tube([LC, L - LC], [1, 1], prof), 'body');
+      addMesh(b.group, capGeo(prof, L, true), 'caps');
+      for (const sy of [1, -1]) for (const sz of [1, -1]) addMesh(b.group, gutterGeo(d, sy, sz, LC, L - LC), 'gutter');
+      filmGeos(d, LC, L - LC).forEach((g) => addMesh(b.group, g, 'film'));
+    }
+    // labels on the first (longer) bubble
+    const A = BUB[0];
+    if (!A.labels) {
+      A.labels = {
+        rear: makeLabel('rear cap', 'caps'), front: makeLabel('front cap', 'caps'),
+        body: makeLabel('body', 'body'), gutter: makeLabel('gutter', 'gutter'), film: makeLabel('thin film', 'film')
+      };
+      Object.values(A.labels).forEach((o) => A.group.add(o));
+    }
+    const lab = A.labels, H = d.H;
+    lab.rear.position.set(LC * 0.35, H / 2 + 0.2, 0);
+    lab.front.position.set(A.len - LC * 0.35, H / 2 + 0.2, 0);
+    lab.body.position.set(A.len * 0.5, -H / 2 - 0.2, 0);
+    lab.gutter.position.set(A.len * 0.3, H / 2 - (d.t + d.r) * 0.3, W / 2 + 0.06);
+    lab.film.position.set(A.len * 0.68, H / 2 + 0.06, -0.15);
+  }
+
+  // channel
+  const channel = new THREE.Group();
+  scene.add(channel);
+  const slugLabel = makeLabel('liquid slug', 'slug');
+  scene.add(slugLabel);
+  const wLabel = makeLabel('W', null, 'dimension'), hLabel = makeLabel('H', null, 'dimension'), chLabel = makeLabel('channel wall', 'wall');
+  scene.add(wLabel, hLabel, chLabel);
+  function buildChannel() {
+    clearGroup(channel);
+    const d = dims();
+    const box = new THREE.BoxGeometry(LCH, d.H, W);
+    box.translate(LCH / 2, 0, 0);
+    addMesh(channel, box, 'wall');
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box), edgeMat);
+    channel.add(edges);
+    // dimension lines at the inlet
+    const y0 = -d.H / 2 - 0.08, z0 = W / 2 + 0.08;
+    const pts = [
+      new THREE.Vector3(0, y0, -W / 2), new THREE.Vector3(0, y0, W / 2),
+      new THREE.Vector3(0, -d.H / 2, z0), new THREE.Vector3(0, d.H / 2, z0)
+    ];
+    const dg = new THREE.BufferGeometry().setFromPoints(pts);
+    channel.add(new THREE.LineSegments(dg, dimMat));
+    wLabel.position.set(0, y0 - 0.1, 0);
+    hLabel.position.set(0, 0, z0 + 0.12);
+    chLabel.position.set(LCH - 0.8, d.H / 2 + 0.16, -W / 2);
+  }
+
+  // liquid slugs (rebuilt in place every frame)
+  const slugGeo = new THREE.BoxGeometry(1, 1, 1);
+  const slugs = [];
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(slugGeo, mats.slug);
+    m.userData.part = 'slug';
+    m.renderOrder = 0;
+    scene.add(m);
+    pickables.push(m);
+    slugs.push(m);
+  }
+
+  // tracer particles
+  const NP = 700;
+  const P = {
+    x: new Float32Array(NP), y: new Float32Array(NP), z: new Float32Array(NP),
+    ty: new Float32Array(NP), tz: new Float32Array(NP),
+    st: new Uint8Array(NP), gb: new Int8Array(NP), gq: new Uint8Array(NP), fate: new Uint8Array(NP)
+  };
+  const pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3);
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.04, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, clippingPlanes: clip });
+  const points = new THREE.Points(pGeo, pMat);
+  points.renderOrder = 5;
+  scene.add(points);
+
+  function rollFate(i) { P.fate[i] = Math.random() < MODES[state.mode].gutterP ? 1 : 0; }
+  function seedParticles() {
+    const d = dims();
+    for (let i = 0; i < NP; i++) {
+      P.x[i] = Math.random() * LCH;
+      P.y[i] = P.ty[i] = (Math.random() * 2 - 1) * d.H / 2 * 0.88;
+      P.z[i] = P.tz[i] = (Math.random() * 2 - 1) * W / 2 * 0.92;
+      P.st[i] = 0;
+      rollFate(i);
+    }
+  }
+
+  // ---------------- simulation step ----------------
+  function bubbleExtents() {
+    return BUB.map((b) => {
+      const xt = ((b.x0 + 4 + VB * state.t) % PERIOD + PERIOD) % PERIOD - 4;
+      return { k: b.k, xt, xh: xt + b.len, len: b.len };
+    });
+  }
+  const clampY = (v, d) => Math.max(-d.H / 2 * 0.94, Math.min(d.H / 2 * 0.94, v));
+  const clampZ = (v) => Math.max(-W / 2 * 0.96, Math.min(W / 2 * 0.96, v));
+
+  function stepParticles(dt, ext) {
+    const d = dims(), m = MODES[state.mode];
+    const Vl = m.alpha * VB, Um = 2.25 * Vl, VG = Math.max(1.6, m.alpha * 1.3) * VB;
+    const ga = (d.t + d.r) * 0.33;
+    for (let i = 0; i < NP; i++) {
+      let x = P.x[i], y = P.y[i], z = P.z[i];
+      if (P.st[i] === 2) {
+        const b = ext[P.gb[i]];
+        const q = P.gq[i], sy = (q & 1) ? -1 : 1, sz = (q & 2) ? -1 : 1;
+        P.ty[i] = sy * (d.H / 2 - ga); P.tz[i] = sz * (W / 2 - ga);
+        x += VG * dt;
+        if (!b || x > b.xh + 0.02 || x < b.xt - 0.5) {
+          P.st[i] = 0;
+          P.ty[i] = (Math.random() * 2 - 1) * d.H / 2 * 0.5;
+          P.tz[i] = (Math.random() * 2 - 1) * W / 2 * 0.55;
+          rollFate(i);
+        }
+        const k = Math.min(1, 10 * dt);
+        y += (P.ty[i] - y) * k; z += (P.tz[i] - z) * k;
+      } else {
+        const u = Um * Math.max(0, 1 - Math.pow(2 * y / d.H, 2)) * Math.max(0, 1 - Math.pow(2 * z / W, 2));
+        let nx = x + u * dt;
+        for (const b of ext) {
+          const s = Math.max(Math.abs(y) / d.hy, Math.abs(z) / d.hz);
+          const cx = s < 1 ? LC * (1 - Math.sqrt(1 - s * s)) : 0;
+          const tS = b.xt + cx, hS = b.xh - cx;
+          if (nx > tS - 0.008 && nx < hS + 0.008) {
+            if (nx >= (tS + hS) / 2) {           // the head of this bubble pushes the particle forward
+              nx = hS + 0.008;
+              P.ty[i] = y * 0.8; P.tz[i] = z * 0.8;
+            } else if (P.fate[i]) {               // enters the nearest gutter
+              P.st[i] = 2; P.gb[i] = b.k; P.gq[i] = (y < 0 ? 1 : 0) | (z < 0 ? 2 : 0);
+              break;
+            } else {                              // blocked by the rear cap: veers to the walls, slows down
+              nx = tS - 0.008;
+              P.ty[i] = clampY(y * 1.14 + Math.sign(y) * 0.004, d);
+              P.tz[i] = clampZ(z * 1.14 + Math.sign(z) * 0.004);
+            }
+          }
+        }
+        x = nx;
+        if (x > LCH) {
+          x -= LCH;
+          P.ty[i] = (Math.random() * 2 - 1) * d.H / 2 * 0.88;
+          P.tz[i] = (Math.random() * 2 - 1) * W / 2 * 0.92;
+          y = P.ty[i]; z = P.tz[i];
+          rollFate(i);
+        }
+        const k = Math.min(1, 5 * dt);
+        y += (P.ty[i] - y) * k; z += (P.tz[i] - z) * k;
+      }
+      P.x[i] = x; P.y[i] = clampY(y, d); P.z[i] = clampZ(z);
+    }
+  }
+
+  // ---------------- colors and selection ----------------
+  const col = {}, hex = {};
+  function readColors() {
+    for (const p of Object.keys(PARTS)) { hex[p] = css(PARTS[p].token); col[p] = new THREE.Color(hex[p]); }
+    col.stage = new THREE.Color(css('--stage'));
+    col.ink = css('--ink'); col.muted = css('--muted'); col.line = css('--line'); col.panel = css('--panel');
+    for (const p of Object.keys(PARTS)) mats[p].color.copy(col[p]);
+    edgeMat.color.copy(col.wall); dimMat.color.set(col.muted);
+    renderer.setClearColor(col.stage, 1);
+    labelEls.forEach(({ el, part }) => { if (part) el.style.background = hex[part]; });
+    document.querySelectorAll('.sw[data-part]').forEach((s) => { s.style.background = hex[s.dataset.part]; });
+  }
+  function applySelection() {
+    const sel = state.selected;
+    for (const p of Object.keys(PARTS)) {
+      const m = mats[p];
+      if (!sel) { m.opacity = BASE_OPACITY[p]; m.depthWrite = false; m.emissive.setRGB(0, 0, 0); }
+      else if (p === sel) { m.opacity = p === 'wall' ? 0.22 : p === 'slug' ? 0.5 : 0.97; m.depthWrite = p !== 'wall' && p !== 'slug'; m.emissive.copy(col[p]).multiplyScalar(0.25); }
+      else { m.opacity = BASE_OPACITY[p] * 0.25; m.depthWrite = false; m.emissive.setRGB(0, 0, 0); }
+      m.needsUpdate = true;
+    }
+    edgeMat.opacity = sel && sel !== 'wall' ? 0.35 : 0.85;
+    labelEls.forEach(({ el, part }) => { if (part) el.classList.toggle('dim', !!sel && part !== sel); });
+    document.querySelectorAll('#parts button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === sel)));
+    document.querySelectorAll('#xsec .part').forEach((g) => { g.style.opacity = !sel || g.dataset.part === sel ? 1 : 0.25; });
+    $('#reset').hidden = !sel;
+    const c = sel ? PARTS[sel] : OVERVIEW;
+    $('#i-title').textContent = c.title;
+    $('#i-what').innerHTML = c.what;
+    $('#i-model').innerHTML = c.model;
+    $('#i-note').innerHTML = c.note;
+    $('#i-refs').textContent = c.refs;
+  }
+  function select(part) {
+    state.selected = state.selected === part ? null : part;
+    applySelection();
+  }
+
+  // parts list
+  const partsBox = $('#parts');
+  for (const p of ['caps', 'body', 'gutter', 'film', 'slug', 'wall']) {
+    const b = document.createElement('button');
+    b.dataset.part = p;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="sw" data-part="' + p + '"></span>' + PARTS[p].name;
+    b.addEventListener('click', () => select(p));
+    partsBox.appendChild(b);
+  }
+  $('#reset').addEventListener('click', () => { state.selected = null; applySelection(); });
+
+  // picking in 3D
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let downAt = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(pickables, false).filter((h) =>
+      h.object.visible && (h.object.userData.part === 'wall' || (h.point.x >= 0 && h.point.x <= LCH)));
+    const inner = hits.find((h) => h.object.userData.part !== 'wall');
+    const hit = inner || hits[0];
+    if (hit) select(hit.object.userData.part);
+  });
+
+  // ---------------- cross-section (Fig. 1B) ----------------
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function drawXsec() {
+    const svg = $('#xsec'), d = dims();
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const S = 200, cx = 170, Hs = d.H * S, top = 34, cy = top + Hs / 2, Wv = 340, Hv = top + Hs + 46;
+    svg.setAttribute('viewBox', '0 0 ' + Wv + ' ' + Hv);
+    const X = (z) => cx + z * S, Y = (y) => cy - y * S;
+    const a = d.t + d.r;
+    const tint = (p) => hex[p];
+    // liquid background of the section (the slug colour marks "liquid")
+    const gWall = svgEl('g', { class: 'part', 'data-part': 'wall' }, svg);
+    svgEl('rect', { x: X(-W / 2), y: Y(d.H / 2), width: W * S, height: Hs, fill: 'none', stroke: tint('wall'), 'stroke-width': 2.5 }, gWall);
+    // films
+    const gFilm = svgEl('g', { class: 'part', 'data-part': 'film' }, svg);
+    const fw = Math.max(d.t * S, 3);
+    for (const sy of [1, -1]) svgEl('rect', { x: X(-(W / 2 - a)), y: sy > 0 ? Y(d.H / 2) : Y(-d.H / 2) - fw, width: (W - 2 * a) * S, height: fw, fill: tint('film') }, gFilm);
+    for (const sz of [1, -1]) svgEl('rect', { x: sz > 0 ? X(W / 2) - fw : X(-W / 2), y: Y(d.H / 2 - a), width: fw, height: (d.H - 2 * a) * S, fill: tint('film') }, gFilm);
+    // gutters
+    const gG = svgEl('g', { class: 'part', 'data-part': 'gutter' }, svg);
+    for (const sy of [1, -1]) for (const sz of [1, -1]) {
+      const pts = [[W / 2 - a, d.H / 2], [W / 2, d.H / 2], [W / 2, d.H / 2 - a], [W / 2 - d.t, d.H / 2 - a]];
+      const czz = W / 2 - a, cyy = d.H / 2 - a;
+      for (let i = 1; i <= 10; i++) { const th = i / 10 * Math.PI / 2; pts.push([czz + d.r * Math.cos(th), cyy + d.r * Math.sin(th)]); }
+      svgEl('polygon', { points: pts.map(([z, y]) => X(z * sz).toFixed(1) + ',' + Y(y * sy).toFixed(1)).join(' '), fill: tint('gutter') }, gG);
+    }
+    // bubble body (gas)
+    const gB = svgEl('g', { class: 'part', 'data-part': 'body' }, svg);
+    const prof = profile(d, 10);
+    svgEl('polygon', { points: prof.map((p) => X(p.z).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' '), fill: tint('body'), 'fill-opacity': 0.55, stroke: tint('body'), 'stroke-width': 1.5 }, gB);
+    svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle' }, gB).textContent = 'gas (body)';
+    // callouts
+    const call = (x1, y1, x2, y2, text, anchor, part) => {
+      const g = svgEl('g', { class: 'part', 'data-part': part }, svg);
+      svgEl('line', { x1, y1, x2, y2, stroke: col.muted, 'stroke-width': 1 }, g);
+      svgEl('text', { x: x2 + (anchor === 'start' ? 4 : -4), y: y2 + 4, 'text-anchor': anchor }, g).textContent = text;
+    };
+    call(X(0.18), Y(d.H / 2) + 1, X(0.18) + 30, top - 14, 'thin film', 'start', 'film');
+    call(X(W / 2 - a * 0.35), Y(d.H / 2 - a * 0.35), X(W / 2) + 14, top - 14, 'gutter', 'start', 'gutter');
+    call(X(-W / 2 + a * 0.35), Y(-d.H / 2 + a * 0.35), X(-W / 2) - 8, Y(-d.H / 2) + 26, 'gutter', 'end', 'gutter');
+    // dimensions
+    const yD = Y(-d.H / 2) + 22;
+    svgEl('line', { x1: X(-W / 2), y1: yD, x2: X(W / 2), y2: yD, stroke: col.ink, 'stroke-width': 1 }, svg);
+    svgEl('text', { x: cx, y: yD + 14, 'text-anchor': 'middle', class: 'dimtext' }, svg).textContent = 'W';
+    const xD = X(W / 2) + 12;
+    svgEl('line', { x1: xD, y1: Y(d.H / 2), x2: xD, y2: Y(-d.H / 2), stroke: col.ink, 'stroke-width': 1 }, svg);
+    svgEl('text', { x: xD + 6, y: cy + 4, class: 'dimtext' }, svg).textContent = 'H';
+    svg.querySelectorAll('.part').forEach((g) => g.addEventListener('click', () => select(g.dataset.part)));
+    applySelection();
+  }
+
+  // ---------------- pressure plot (Fig. 7 style) ----------------
+  const plot = $('#plot'), pctx = plot.getContext('2d');
+  function sizePlot() {
+    const r = plot.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    plot.width = Math.max(1, Math.round(r.width * dpr));
+    plot.height = Math.max(1, Math.round(r.height * dpr));
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function regionAt(x, ext) {
+    for (const b of ext) {
+      if (x >= b.xt && x <= b.xh) return (x < b.xt + LC || x > b.xh - LC) ? 'caps' : 'body';
+    }
+    return 'slug';
+  }
+  function drawPlot(ext) {
+    const r = plot.getBoundingClientRect(), w = r.width, h = r.height;
+    if (w < 10) return;
+    const d = dims(), m = MODES[state.mode], a = aFromHW(state.hw);
+    const capG = (m.c * d.H * Math.pow(CA, -1 / 3) * Math.pow(m.alpha, 1 / 3)) / 2 / LC;
+    const grad = { slug: a, body: m.b, caps: capG };
+    const n = 480, dx = LCH / n, kinds = [], cum = [0];
+    const tot = { slug: 0, body: 0, caps: 0 };
+    for (let i = 0; i < n; i++) {
+      const k = regionAt((i + 0.5) * dx, ext);
+      kinds.push(k);
+      tot[k] += grad[k] * dx;
+      cum.push(cum[i] + grad[k] * dx);
+    }
+    const total = cum[n] || 1;
+    const L = 44, R = 10, T = 12, stripH = 30, B = stripH + 30;
+    const pw = w - L - R, ph = h - T - B;
+    pctx.clearRect(0, 0, w, h);
+    pctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
+    pctx.fillStyle = col.muted;
+    pctx.strokeStyle = col.line;
+    pctx.lineWidth = 1;
+    // grid and axis
+    for (let j = 0; j <= 4; j++) {
+      const y = T + ph * j / 4;
+      pctx.beginPath(); pctx.moveTo(L, y); pctx.lineTo(L + pw, y); pctx.stroke();
+    }
+    pctx.textAlign = 'right';
+    pctx.fillText('P in', L - 6, T + 4);
+    pctx.fillText('P out', L - 6, T + ph + 4);
+    pctx.save(); pctx.translate(12, T + ph / 2); pctx.rotate(-Math.PI / 2); pctx.textAlign = 'center'; pctx.fillText('pressure', 0, 0); pctx.restore();
+    // profile, coloured by region
+    pctx.lineWidth = 2.5; pctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const x0 = L + pw * i / n, x1 = L + pw * (i + 1) / n;
+      const y0 = T + ph * cum[i] / total, y1 = T + ph * cum[i + 1] / total;
+      pctx.strokeStyle = hex[kinds[i]];
+      pctx.beginPath(); pctx.moveTo(x0, y0); pctx.lineTo(x1, y1); pctx.stroke();
+    }
+    // channel strip with the bubbles
+    const sy = T + ph + 12, sx = (x) => L + pw * x / LCH;
+    pctx.lineWidth = 1; pctx.strokeStyle = hex.wall;
+    pctx.fillStyle = hex.slug; pctx.globalAlpha = 0.18;
+    pctx.fillRect(L, sy, pw, stripH - 12);
+    pctx.globalAlpha = 1;
+    pctx.strokeRect(L, sy, pw, stripH - 12);
+    pctx.save();
+    pctx.beginPath(); pctx.rect(L, sy - 2, pw, stripH - 8); pctx.clip();
+    for (const b of ext) {
+      const x0 = sx(b.xt), x1 = sx(b.xh), cl = pw * LC / LCH, hh = stripH - 18;
+      pctx.fillStyle = hex.caps;
+      pctx.beginPath(); pctx.ellipse(x0 + cl, sy + 3 + hh / 2, cl, hh / 2, 0, Math.PI / 2, Math.PI * 1.5); pctx.fill();
+      pctx.beginPath(); pctx.ellipse(x1 - cl, sy + 3 + hh / 2, cl, hh / 2, 0, -Math.PI / 2, Math.PI / 2); pctx.fill();
+      pctx.fillStyle = hex.body;
+      pctx.fillRect(x0 + cl, sy + 3, Math.max(0, x1 - x0 - 2 * cl), hh);
+    }
+    pctx.restore();
+    pctx.fillStyle = col.muted; pctx.textAlign = 'left';
+    pctx.fillText('inlet', L, h - 6);
+    pctx.textAlign = 'right';
+    pctx.fillText('outlet', L + pw, h - 6);
+    pctx.textAlign = 'center';
+    pctx.fillText('position along the channel →', L + pw / 2, h - 6);
+    // shares
+    const pct = (v) => Math.round(100 * v / total);
+    const nIn = ext.filter((b) => b.xh > 0 && b.xt < LCH).length;
+    $('#shares').innerHTML =
+      '<span><span class="sw" style="background:' + hex.slug + '"></span>slugs ' + pct(tot.slug) + ' %</span>' +
+      '<span><span class="sw" style="background:' + hex.body + '"></span>bodies ' + pct(tot.body) + ' %</span>' +
+      '<span><span class="sw" style="background:' + hex.caps + '"></span>caps ' + pct(tot.caps) + ' %</span>' +
+      '<span>of ΔP<sub>Total</sub> · n = ' + nIn + ' bubble' + (nIn === 1 ? '' : 's') + ' in the channel</span>';
+  }
+
+  // ---------------- views ----------------
+  const VIEWS = {
+    oblique: { p: [1.6, 2.7, 6.6], t: [6, -0.1, 0] },
+    top:     { p: [6, 9.5, 0.001], t: [6, 0, 0] },
+    side:    { p: [6, 0.001, 10], t: [6, 0, 0] },
+    end:     { p: [-2.4, 0.18, 0.32], t: [4, 0, 0] }
+  };
+  let tween = null;
+  function goView(name, instant) {
+    const v = VIEWS[name];
+    const to = { p: new THREE.Vector3(...v.p), t: new THREE.Vector3(...v.t) };
+    if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
+    tween = { from: { p: camera.position.clone(), t: controls.target.clone() }, to, k: 0 };
+    if (name !== 'oblique' && state.follow) setFollow(false);
+  }
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
+
+  function setFollow(on) { state.follow = on; $('#follow').setAttribute('aria-pressed', String(on)); }
+  $('#follow').addEventListener('click', () => setFollow(!state.follow));
+  $('#play').addEventListener('click', () => {
+    state.playing = !state.playing;
+    $('#play').setAttribute('aria-pressed', String(state.playing));
+    $('#play').textContent = state.playing ? 'Moving' : 'Paused';
+  });
+  $('#labels').addEventListener('click', () => {
+    state.labels = !state.labels;
+    $('#labels').setAttribute('aria-pressed', String(state.labels));
+    labelRenderer.domElement.style.display = state.labels ? '' : 'none';
+  });
+
+  // modes
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    $('#mode-note').innerHTML = MODES[mode].note;
+    for (let i = 0; i < NP; i++) rollFate(i);
+  }
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // aspect ratio
+  $('#hw').addEventListener('input', (e) => {
+    const old = state.hw;
+    state.hw = parseFloat(e.target.value);
+    $('#hw-out').textContent = state.hw.toFixed(2) + ' · a = ' + aFromHW(state.hw).toFixed(1);
+    const f = state.hw / old;
+    for (let i = 0; i < NP; i++) { P.y[i] *= f; P.ty[i] *= f; }
+    buildBubbles(); buildChannel(); drawXsec();
+  });
+
+  // ---------------- sizing ----------------
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h);
+    labelRenderer.setSize(w, h);
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+    sizePlot();
+  }
+  new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(sizePlot).observe(plot.parentElement);
+
+  // theme changes
+  function onTheme() { readColors(); applySelection(); drawXsec(); }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+  new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------------- main loop ----------------
+  const v3 = new THREE.Vector3();
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (state.playing) state.t += dt;
+    const ext = bubbleExtents();
+    BUB.forEach((b, i) => { b.group.position.x = ext[i].xt; });
+    if (state.playing) stepParticles(dt, ext);
+
+    // slugs: the channel minus the bubbles, tip to tip
+    const d = dims();
+    const occ = ext.map((b) => [Math.max(0, b.xt), Math.min(LCH, b.xh)]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
+    const free = [];
+    let cur = 0;
+    for (const [a, b] of occ) { if (a > cur) free.push([cur, a]); cur = Math.max(cur, b); }
+    if (cur < LCH) free.push([cur, LCH]);
+    let longest = null;
+    slugs.forEach((s, i) => {
+      const f = free[i];
+      s.visible = !!f && f[1] - f[0] > 0.01;
+      if (s.visible) {
+        s.scale.set(f[1] - f[0], d.H * 0.985, W * 0.985);
+        s.position.set((f[0] + f[1]) / 2, 0, 0);
+        if (!longest || f[1] - f[0] > longest[1] - longest[0]) longest = f;
+      }
+    });
+    slugLabel.visible = !!longest && longest[1] - longest[0] > 1.0;
+    if (longest) slugLabel.position.set((longest[0] + longest[1]) / 2, d.H / 2 + 0.2, 0);
+
+    // hide labels that sit outside the channel
+    const A = BUB[0];
+    if (A.labels) {
+      for (const o of Object.values(A.labels)) {
+        o.getWorldPosition(v3);
+        o.visible = v3.x > 0.1 && v3.x < LCH - 0.1;
+      }
+    }
+
+    // particles to the GPU
+    const cs = col.slug, cg = col.gutter;
+    for (let i = 0; i < NP; i++) {
+      pPos[i * 3] = P.x[i]; pPos[i * 3 + 1] = P.y[i]; pPos[i * 3 + 2] = P.z[i];
+      const c = P.st[i] === 2 ? cg : cs;
+      pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    pGeo.attributes.color.needsUpdate = true;
+
+    // camera
+    if (tween) {
+      tween.k = Math.min(1, tween.k + dt / 0.6);
+      const e = tween.k < 0.5 ? 2 * tween.k * tween.k : 1 - Math.pow(-2 * tween.k + 2, 2) / 2;
+      camera.position.lerpVectors(tween.from.p, tween.to.p, e);
+      controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+      if (tween.k >= 1) tween = null;
+    } else if (state.follow) {
+      const cx = Math.max(1.5, Math.min(LCH - 1.5, ext[0].xt + A.len / 2));
+      const dxs = (cx - controls.target.x) * Math.min(1, 4 * dt);
+      controls.target.x += dxs; camera.position.x += dxs;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    if (state.labels) labelRenderer.render(scene, camera);
+    drawPlot(ext);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------- start ----------------
+  buildBubbles();
+  buildChannel();
+  seedParticles();
+  readColors();
+  setMode('none');
+  if (reduceMotion) { $('#play').setAttribute('aria-pressed', 'false'); $('#play').textContent = 'Paused'; }
+  resize();
+  drawXsec();
+  goView('oblique', true);
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
