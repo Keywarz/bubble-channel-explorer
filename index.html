@@ -76,12 +76,8 @@ button:hover { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
 button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
-.slider { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
-.slider input { width: 150px; accent-color: var(--accent); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
 
-.mode-note { margin: 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c-gutter); border-radius: 8px; max-width: 100%; }
-.mode-note b { font-weight: 600; }
 
 /* stage */
 .bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
@@ -105,21 +101,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .tag.dimension { background: transparent; color: var(--ink); box-shadow: none; font-weight: 500; font-size: 13px; cursor: default; }
 
 aside.info { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.parts button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; }
-.parts button[aria-pressed="true"] { background: var(--panel); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
 .card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 19px; font-weight: 600; text-wrap: balance; }
 .card p { margin: 0 0 10px; }
 .card p:last-child { margin-bottom: 0; }
-.eq { font-family: var(--font-mono); font-size: 13px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); border-radius: 6px; padding: 8px 10px; overflow-x: auto; }
-.eq-k { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
-.refs { font-size: 12.5px; color: var(--muted); }
-.reset { align-self: flex-start; font-size: 12.5px; padding: 4px 10px; }
 
-/* readouts */
-.readouts { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; }
 figure.card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figcaption { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
 figcaption span { display: block; font-family: var(--font-body); font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -127,23 +114,52 @@ figcaption span { display: block; font-family: var(--font-body); font-weight: 40
 #xsec .part { cursor: pointer; }
 #xsec text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
 #xsec .dimtext { font-size: 12px; font-weight: 500; }
-.plotbox { position: relative; width: 100%; height: 240px; }
-#plot { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shares { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
-.shares span { display: inline-flex; align-items: center; gap: 6px; }
 
 footer.notes { font-size: 13px; color: var(--muted); max-width: 90ch; display: flex; flex-direction: column; gap: 6px; }
 footer.notes p { margin: 0; }
 footer.notes a { color: var(--accent); }
 
+/* sections */
+section.block { display: flex; flex-direction: column; gap: 10px; }
+.block-head h2 { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+.block-head p { margin: 2px 0 0; color: var(--muted); max-width: 72ch; }
+.small { margin: 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
+
+/* the whole device */
+.device {
+  position: relative; height: clamp(300px, 34vw, 470px);
+  background: var(--stage); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.device.grabbing { cursor: grabbing; }
+.device svg { display: block; width: 100%; height: 100%; }
+.dev-tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.dev-tools button { padding: 5px 11px; font-size: 13px; min-width: 34px; background: color-mix(in srgb, var(--panel) 92%, transparent); }
+.dev-tools button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.dev-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.dev-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+#dev-svg .wall { fill: none; stroke: var(--c-wall); stroke-linecap: round; stroke-linejoin: round; }
+#dev-svg .liq { fill: none; stroke: color-mix(in srgb, var(--c-slug) 28%, var(--panel)); stroke-linecap: round; stroke-linejoin: round; }
+#dev-svg .gasc { fill: none; stroke: color-mix(in srgb, var(--c-body) 70%, var(--panel)); }
+#dev-svg .flow { fill: none; stroke: var(--c-slug); stroke-dasharray: 3 13; stroke-linecap: round; stroke-linejoin: round; }
+#dev-svg .gflow { fill: none; stroke: var(--panel); stroke-dasharray: 2 10; stroke-linecap: round; opacity: 0.85; }
+#dev-svg .filt { fill: color-mix(in srgb, var(--c-slug) 28%, var(--panel)); stroke: var(--c-wall); }
+#dev-svg .filt.g { fill: color-mix(in srgb, var(--c-body) 45%, var(--panel)); }
+#dev-svg .post { fill: var(--c-wall); }
+#dev-svg .port { fill: var(--panel); stroke: var(--c-wall); }
+#dev-svg .cam { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--muted); stroke-dasharray: 7 5; }
+#dev-svg .arrow { fill: none; stroke: var(--muted); }
+#dev-svg .arrowhead { fill: var(--muted); }
+#dev-svg .bbody { fill: none; stroke: var(--c-body); stroke-linecap: round; stroke-linejoin: round; }
+#dev-svg .bcap { fill: var(--c-caps); }
+#dev-svg .labels { font-family: var(--font-mono); fill: var(--ink); stroke: var(--stage); paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+@media (max-width: 639px) { .device { height: min(640px, 78vh); } .dev-tools { top: auto; bottom: 10px; } }
+
 @media (max-width: 900px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
-  .readouts { grid-template-columns: minmax(0, 1fr); }
   .stage { height: 380px; }
 }
 @media (max-width: 480px) {
-  .parts { grid-template-columns: 1fr; }
-  .slider input { width: 110px; }
 }
 </style>
 
@@ -151,81 +167,71 @@ footer.notes a { color: var(--accent); }
   <header class="top">
     <p class="eyebrow">BioMicrofluidics project paper · Fuerstman et al., Lab Chip 2007</p>
     <h1>Bubble Channel Explorer</h1>
-    <p class="lede">A long gas bubble moving through a rectangular PDMS channel, as modeled in
-      <a href="https://doi.org/10.1039/b706549c" target="_blank" rel="noopener">“The pressure drop along rectangular microchannels containing bubbles”</a>.
-      Drag to rotate, scroll or pinch to zoom, and click any part to see what the paper calls it.</p>
+    <p class="lede">How the device in <a href="https://doi.org/10.1039/b706549c" target="_blank" rel="noopener">“The pressure drop along rectangular microchannels containing bubbles”</a> makes bubbles and moves them, and what one bubble looks like inside the rectangular channel.</p>
   </header>
 
-  <section class="controls" aria-label="Controls">
-    <div class="ctl">
-      <span class="ctl-label" id="mode-l">Liquid</span>
-      <div class="seg" role="group" aria-labelledby="mode-l">
-        <button id="m-none" data-mode="none" aria-pressed="true">No surfactant</button>
-        <button id="m-tw100" data-mode="tw100" aria-pressed="false">Tween-20 · 100×CMC</button>
-        <button id="m-tw1000" data-mode="tw1000" aria-pressed="false">Tween-20 · 1000×CMC</button>
+  <section class="block" aria-labelledby="dev-h">
+    <div class="block-head">
+      <h2 id="dev-h">The whole device</h2>
+      <p>Nitrogen and liquid meet at the T-junction, bubbles pinch off, split between the two branches of the loop, pass the fluidic resistor and leave at the outlet. Drag to move, scroll or pinch to zoom.</p>
+    </div>
+    <div class="device" id="device">
+      <svg id="dev-svg" role="img" aria-label="Animated top view of the device: gas and liquid inlets with filters, the T-junction where bubbles form, the two-branch loop under the CCD camera, the serpentine fluidic resistor and the outlet"></svg>
+      <div class="dev-tools">
+        <button id="d-play" aria-pressed="true">Moving</button>
+        <button id="d-out" aria-label="Zoom out">−</button>
+        <button id="d-in" aria-label="Zoom in">+</button>
+        <button id="d-fit">Fit</button>
       </div>
     </div>
-    <div class="ctl">
-      <label class="ctl-label" for="hw">Aspect ratio H/W</label>
-      <div class="slider">
-        <input id="hw" type="range" min="0.20" max="0.75" step="0.01" value="0.35">
-        <span class="mono" id="hw-out">0.35 · a = 15.4</span>
-      </div>
+    <div class="dev-legend">
+      <span><span class="sw" style="background:var(--c-body)"></span>N₂ gas and bubble bodies</span>
+      <span><span class="sw" style="background:var(--c-caps)"></span>bubble caps</span>
+      <span><span class="sw" style="background:var(--c-slug)"></span>liquid, moving dashes show its flow</span>
     </div>
-    <div class="ctl">
-      <span class="ctl-label" id="view-l">View</span>
-      <div class="row" role="group" aria-labelledby="view-l">
-        <button id="v-oblique" data-view="oblique">Like Fig. 1A</button>
-        <button id="v-top" data-view="top">Top</button>
-        <button id="v-side" data-view="side">Side</button>
-        <button id="v-end" data-view="end">Down the channel</button>
-      </div>
-    </div>
-    <div class="ctl">
-      <span class="ctl-label" id="opt-l">Show</span>
-      <div class="row" role="group" aria-labelledby="opt-l">
-        <button id="play" aria-pressed="true">Moving</button>
-        <button id="follow" aria-pressed="false">Follow bubble</button>
-        <button id="labels" aria-pressed="true">Labels</button>
-      </div>
-    </div>
+    <p class="small">At the loop each bubble takes the branch that offers the liquid less resistance at that moment; here every bubble in a branch adds the same resistance, a simplified rule for the animation. Not to scale: the channels are 100 µm wide (gas 70 µm at the junction) and 34–36 µm tall, and the branches are 2 or 4 mm long.</p>
   </section>
 
-  <p class="mode-note" id="mode-note"></p>
-
-  <section class="bench">
-    <div class="stage" id="stage">
-      <p class="hint">Dots are tracer particles in the liquid. Teal dots are passing through a gutter.</p>
-      <div class="overlay" id="overlay"></div>
+  <section class="block" aria-labelledby="ch-h">
+    <div class="block-head">
+      <h2 id="ch-h">One bubble in the channel</h2>
+      <p>Drag to rotate, scroll or pinch to zoom, tap a part to highlight it.</p>
     </div>
-    <aside class="info">
-      <div class="parts" id="parts" role="group" aria-label="Parts of the model"></div>
-      <div class="card" id="info" aria-live="polite">
-        <h2 id="i-title"></h2>
-        <p id="i-what"></p>
-        <div class="eq"><span class="eq-k">In the model</span><span id="i-model"></span></div>
-        <p id="i-note" style="margin-top:10px"></p>
-        <p class="refs" id="i-refs"></p>
+    <section class="controls" aria-label="Controls">
+      <div class="ctl">
+        <span class="ctl-label" id="view-l">View</span>
+        <div class="row" role="group" aria-labelledby="view-l">
+          <button id="v-oblique" data-view="oblique">Like Fig. 1A</button>
+          <button id="v-top" data-view="top">Top</button>
+          <button id="v-side" data-view="side">Side</button>
+          <button id="v-end" data-view="end">Down the channel</button>
+        </div>
       </div>
-      <button class="reset" id="reset" hidden>Show all parts</button>
-    </aside>
-  </section>
-
-  <section class="readouts">
-    <figure class="card">
-      <figcaption>Cross-section through the body<span>Looking down the channel, as in Fig. 1B (p. 3). Click a region.</span></figcaption>
-      <svg id="xsec" viewBox="0 0 340 200" role="img" aria-label="Cross-section of the bubble in the channel showing four thin films along the walls and four gutters in the corners"></svg>
-    </figure>
-    <figure class="card">
-      <figcaption>Pressure along the channel<span>Qualitative, like Fig. 7 (p. 10): where does the pressure fall as the bubbles move through?</span></figcaption>
-      <div class="plotbox"><canvas id="plot" aria-label="Pressure profile along the channel"></canvas></div>
-      <div class="shares mono" id="shares"></div>
-    </figure>
+      <div class="ctl">
+        <span class="ctl-label" id="opt-l">Show</span>
+        <div class="row" role="group" aria-labelledby="opt-l">
+          <button id="play" aria-pressed="true">Moving</button>
+          <button id="follow" aria-pressed="false">Follow bubble</button>
+          <button id="labels" aria-pressed="true">Labels</button>
+        </div>
+      </div>
+    </section>
+    <div class="bench">
+      <div class="stage" id="stage">
+        <p class="hint">Dots are tracer particles in the liquid. Teal dots slip past the bubble through a gutter.</p>
+        <div class="overlay" id="overlay"></div>
+      </div>
+      <aside class="info">
+        <figure class="card">
+          <figcaption>Cross-section through the body<span>Looking down the channel, as in Fig. 1B (p. 3). Tap a region to highlight it.</span></figcaption>
+          <svg id="xsec" viewBox="0 0 340 200" role="img" aria-label="Cross-section of the bubble in the channel showing four thin films along the walls and four gutters in the corners"></svg>
+        </figure>
+      </aside>
+    </div>
   </section>
 
   <footer class="notes">
-    <p>Schematic, not to scale. The channel is drawn 12 widths long, while the real branches were 2–4 mm, that is 20–40 widths (p. 5). The thin films are drawn much thicker than they are, and the tracer motion is a simplified picture of Fig. 1C and 1D (p. 3).</p>
-    <p>The pressure curve uses eqn 14 (p. 4) with the paper's fitted b and c, a from eqn 3 (p. 2) and Ca = 10⁻³ (p. 2). Page numbers are PDF pages of <i>Bubble channel.pdf</i> in your Lecture 11 Notes folder.</p>
+    <p>Schematics, not to scale; the bubble paths and the tracer motion are simplified. Device: Fig. 2A–E (p. 4) and the supplementary information (pp. 2–3). Bubble and cross-section: Fig. 1A–D (p. 3). Page numbers are PDF pages.</p>
     <p>Source: M. J. Fuerstman, A. Lai, M. E. Thurlow, S. S. Shevkoplyas, H. A. Stone, G. M. Whitesides, <i>Lab Chip</i> 2007, 7, 1479–1489,
       <a href="https://doi.org/10.1039/b706549c" target="_blank" rel="noopener">doi:10.1039/b706549c</a>.</p>
   </footer>
@@ -240,83 +246,21 @@ footer.notes a { color: var(--accent); }
   const $ = (s) => document.querySelector(s);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------------- content from the paper ----------------
+  // ---------------- parts and their colours ----------------
   const PARTS = {
-    slug: {
-      name: 'Liquid slugs', token: '--c-slug',
-      title: 'Liquid slugs (the “nb” regions)',
-      what: 'The stretches of channel between bubbles, from the tip of one cap to the tip of the next. Here the liquid fills the whole cross-section and flows as if no bubble were there, so it follows the ordinary single-phase law for a rectangular channel.',
-      model: 'ΔP<sub>nb</sub> = <i>a μ V</i><sub>nb</sub> (<i>L</i><sub>Total</sub> − <i>L</i><sub>cap-to-cap</sub>) / <i>H</i><sup>2</sup> &nbsp;(eqn 8)',
-      note: 'The slug length is what the bubbles leave free: <i>L</i><sub>nb</sub> = <i>L</i><sub>Total</sub> − <i>L</i><sub>cap-to-cap</sub> (eqn 7).',
-      refs: 'Abstract p. 1; region (i) p. 2; eqns 5–8 p. 3.'
-    },
-    body: {
-      name: 'Body', token: '--c-body',
-      title: 'Body of the bubble',
-      what: 'The straight middle part of the bubble, between its two end-caps. In cross-section it is a rounded rectangle, flat against the walls with rounded corners. The body region also contains the four gutters and the four thin films that run alongside the gas.',
-      model: 'ΔP<sub>body</sub> = <i>b μ V</i><sub>nb</sub> <i>L</i><sub>body</sub> / <i>H</i><sup>2</sup> &nbsp;(eqn 10)',
-      note: 'The pressure inside the gas is uniform, so ΔP<sub>body</sub> is the drop in the liquid along the gutters and films. It grows with the total body length, <i>L</i><sub>body</sub> = sum of all body lengths in a branch (Fig. 2D: L<sub>1</sub> + L<sub>2</sub>).',
-      refs: 'Region (ii) p. 2; definition and eqns 9–10 p. 3; Fig. 2D p. 4.'
-    },
-    caps: {
-      name: 'End-caps', token: '--c-caps',
-      title: 'End-caps (front and rear)',
-      what: 'The two curved ends of each bubble, the front cap (head) and the rear cap (tail). At Ca ≈ 10⁻³ their curvature is nearly constant. The pressure drop comes from the transition zone where the curved cap meets the thin film (Bretherton’s result for round tubes, extended to rectangles by Wong et al.).',
-      model: 'ΔP<sub>caps</sub> = ΔP<sub>caps,i</sub> + ΔP<sub>caps,ii</sub> = <i>c n γ</i> Ca<sup>2/3</sup> / <i>H</i> &nbsp;(eqn 11)',
-      note: 'It counts bubbles (<i>n</i>), not their length. <i>L</i><sub>cap-to-cap</sub> is measured from the tip of the front cap to the tip of the rear cap (Fig. 2E: L<sub>3</sub> + L<sub>4</sub>).',
-      refs: 'Ca and cap curvature p. 2; eqn 11 p. 3–4; Fig. 1A p. 3; Fig. 2E p. 4.'
-    },
-    gutter: {
-      name: 'Gutters', token: '--c-gutter',
-      title: 'Gutters',
-      what: 'The four corner channels between the rounded body of the bubble and the sharp corners of the rectangular channel. They run the whole length of the body. A round tube has no corners and so no gutters, which is why these results differ from tube experiments.',
-      model: 'ΔP<sub>body</sub> = <i>b′ μ Q</i><sub>gutter</sub> <i>L</i><sub>body</sub> / <i>H</i><sup>4</sup> &nbsp;(eqn 9), then <i>Q</i><sub>gutter</sub> ≡ <i>d V</i><sub>nb</sub> <i>H</i><sup>2</sup> gives eqn 10',
-      note: 'Liquid can bypass the bubble through them (Fig. 1D). With Tween-20 at 100×CMC the liquid moves 2.1 times faster than the bubble because it slips past through the gutters (Fig. 3). Bubbles shorter than the channel width were left out: they could not form gutters.',
-      refs: 'Abstract p. 1; Fig. 1B and 1D, eqn 9 p. 3; p. 5; Fig. 3 p. 6.'
-    },
-    film: {
-      name: 'Thin films', token: '--c-film',
-      title: 'Thin films',
-      what: 'The four very thin liquid layers between the flat faces of the bubble and the channel walls: top, bottom and the two sides. They keep the gas off the PDMS. The model needs them intact, which is why the channels were made hydrophilic with oxygen plasma.',
-      model: 'Same pressure drop as a gutter (ΔP<sub>body</sub>), but the paper neglects their flow: they are much narrower, so the liquid goes through the gutters instead.',
-      note: 'If a film breaks, the gas wets the wall and the bubble slows or stops. Near the CMC of Tween-20 this happened at random, so the paper has no reliable data there.',
-      refs: 'Definition and Ransohoff & Radke argument p. 3; hydrophilic walls p. 5; dewetting p. 9.'
-    },
-    wall: {
-      name: 'Channel', token: '--c-wall',
-      title: 'The channel',
-      what: 'A PDMS channel with a rectangular cross-section, width W and height H, sealed to a flat PDMS slab after oxygen plasma. Most experiments used 100 µm wide and 34–36 µm tall channels (H/W ≈ 0.35); heights ranged from 20 to 75 µm and widths from 68 to 132 µm.',
-      model: 'Single phase: ΔP = <i>a μ Q L</i> / (<i>W H</i><sup>3</sup>) &nbsp;(eqn 2), with <i>a</i> set by the aspect ratio (eqn 3)',
-      note: 'The slider changes H/W within the paper’s range, 0.20 to 0.75, and recomputes <i>a</i>. The paper found <i>b</i> and <i>c</i> independent of the aspect ratio (Fig. 4C, 5C).',
-      refs: 'Eqns 2–3 p. 2; fabrication and sizes p. 4–5; aspect ratios p. 8.'
-    }
+    slug: { token: '--c-slug' }, body: { token: '--c-body' }, caps: { token: '--c-caps' },
+    gutter: { token: '--c-gutter' }, film: { token: '--c-film' }, wall: { token: '--c-wall' }
   };
-  const OVERVIEW = {
-    title: 'Three regions, one pressure drop',
-    what: 'The paper splits the channel into three kinds of region and adds their pressure drops: the liquid slugs between bubbles, the bodies of the bubbles (with their gutters and thin films), and the curved end-caps.',
-    model: 'ΔP<sub>Total</sub> = ΔP<sub>nb</sub> + ΔP<sub>body</sub> + ΔP<sub>caps</sub> &nbsp;(eqn 4)',
-    note: 'Click a part in the drawing, in the cross-section or in the list to see what it is and which term it adds.',
-    refs: 'Abstract p. 1; eqn 4 p. 2; Fig. 1A p. 3.'
-  };
-  const MODES = {
-    none:   { alpha: 1.0, b: 1.3, c: 12, gutterP: 0.0,
-      note: '<b>No surfactant.</b> The bubble moves at almost the speed of the liquid (within 5.4 ± 3.7 %, p. 6), so the liquid cannot get past it. At the rear cap it veers to the walls and slows down (Fig. 1C, p. 3). Fitted <i>b</i> = 1.3 and <i>c</i> = 12 (p. 7): the caps dominate, so the <b>number</b> of bubbles sets the pressure drop.' },
-    tw100:  { alpha: 2.1, b: 96, c: 0, gutterP: 1.0,
-      note: '<b>Tween-20 at 100×CMC (5.9 mM).</b> The liquid moves 2.1 times faster than the bubble (p. 6) and streams past it through the four gutters, as the tracer in Fig. 3B–D shows. Fitted <i>b</i> = 96 and <i>c</i> = 0 (p. 8): the body dominates, so the total bubble <b>length</b> sets the pressure drop.' },
-    tw1000: { alpha: 1.2, b: 48, c: 35, gutterP: 0.22,
-      note: '<b>Tween-20 at 1000×CMC (59 mM).</b> The interface is saturated with surfactant and the gutter flow slows: the liquid is only 1.2 times faster than the bubble (p. 6). Fitted <i>b</i> = 48 and <i>c</i> = 35 (p. 9): the caps matter again.' }
-  };
+  // illustrative flow: part of the liquid slips past the bubble through the gutters
+  const FLOW = { alpha: 1.3, gutterP: 0.35 };
 
   // ---------------- geometry constants (units of channel width W) ----------------
   const W = 1, LCH = 12, LC = 0.45, CA = 1e-3, PERIOD = LCH + 4;
   const VB = 0.5;                      // bubble speed, widths per second
   const BUB = [{ len: 3.6, x0: 1.2, k: 0 }, { len: 2.3, x0: 7.4, k: 1 }];
 
-  const state = { hw: 0.35, mode: 'none', playing: !reduceMotion, labels: true, follow: false, selected: null, t: 0 };
+  const state = { hw: 0.35, playing: !reduceMotion, labels: true, follow: false, selected: null, t: 0 };
 
-  function aFromHW(hw) {
-    return 12 / (1 - (192 * hw / Math.pow(Math.PI, 5)) * Math.tanh(Math.PI / (2 * hw)));
-  }
   function dims() {
     const H = state.hw * W, t = 0.05 * H, r = 0.32 * H;
     return { H, t, r, hy: H / 2 - t, hz: W / 2 - t };
@@ -544,7 +488,7 @@ footer.notes a { color: var(--accent); }
   points.renderOrder = 5;
   scene.add(points);
 
-  function rollFate(i) { P.fate[i] = Math.random() < MODES[state.mode].gutterP ? 1 : 0; }
+  function rollFate(i) { P.fate[i] = Math.random() < FLOW.gutterP ? 1 : 0; }
   function seedParticles() {
     const d = dims();
     for (let i = 0; i < NP; i++) {
@@ -567,7 +511,7 @@ footer.notes a { color: var(--accent); }
   const clampZ = (v) => Math.max(-W / 2 * 0.96, Math.min(W / 2 * 0.96, v));
 
   function stepParticles(dt, ext) {
-    const d = dims(), m = MODES[state.mode];
+    const d = dims(), m = FLOW;
     const Vl = m.alpha * VB, Um = 2.25 * Vl, VG = Math.max(1.6, m.alpha * 1.3) * VB;
     const ga = (d.t + d.r) * 0.33;
     for (let i = 0; i < NP; i++) {
@@ -644,32 +588,13 @@ footer.notes a { color: var(--accent); }
     }
     edgeMat.opacity = sel && sel !== 'wall' ? 0.35 : 0.85;
     labelEls.forEach(({ el, part }) => { if (part) el.classList.toggle('dim', !!sel && part !== sel); });
-    document.querySelectorAll('#parts button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === sel)));
     document.querySelectorAll('#xsec .part').forEach((g) => { g.style.opacity = !sel || g.dataset.part === sel ? 1 : 0.25; });
-    $('#reset').hidden = !sel;
-    const c = sel ? PARTS[sel] : OVERVIEW;
-    $('#i-title').textContent = c.title;
-    $('#i-what').innerHTML = c.what;
-    $('#i-model').innerHTML = c.model;
-    $('#i-note').innerHTML = c.note;
-    $('#i-refs').textContent = c.refs;
   }
   function select(part) {
     state.selected = state.selected === part ? null : part;
     applySelection();
   }
 
-  // parts list
-  const partsBox = $('#parts');
-  for (const p of ['caps', 'body', 'gutter', 'film', 'slug', 'wall']) {
-    const b = document.createElement('button');
-    b.dataset.part = p;
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<span class="sw" data-part="' + p + '"></span>' + PARTS[p].name;
-    b.addEventListener('click', () => select(p));
-    partsBox.appendChild(b);
-  }
-  $('#reset').addEventListener('click', () => { state.selected = null; applySelection(); });
 
   // picking in 3D
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -744,92 +669,6 @@ footer.notes a { color: var(--accent); }
     applySelection();
   }
 
-  // ---------------- pressure plot (Fig. 7 style) ----------------
-  const plot = $('#plot'), pctx = plot.getContext('2d');
-  function sizePlot() {
-    const r = plot.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    plot.width = Math.max(1, Math.round(r.width * dpr));
-    plot.height = Math.max(1, Math.round(r.height * dpr));
-    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function regionAt(x, ext) {
-    for (const b of ext) {
-      if (x >= b.xt && x <= b.xh) return (x < b.xt + LC || x > b.xh - LC) ? 'caps' : 'body';
-    }
-    return 'slug';
-  }
-  function drawPlot(ext) {
-    const r = plot.getBoundingClientRect(), w = r.width, h = r.height;
-    if (w < 10) return;
-    const d = dims(), m = MODES[state.mode], a = aFromHW(state.hw);
-    const capG = (m.c * d.H * Math.pow(CA, -1 / 3) * Math.pow(m.alpha, 1 / 3)) / 2 / LC;
-    const grad = { slug: a, body: m.b, caps: capG };
-    const n = 480, dx = LCH / n, kinds = [], cum = [0];
-    const tot = { slug: 0, body: 0, caps: 0 };
-    for (let i = 0; i < n; i++) {
-      const k = regionAt((i + 0.5) * dx, ext);
-      kinds.push(k);
-      tot[k] += grad[k] * dx;
-      cum.push(cum[i] + grad[k] * dx);
-    }
-    const total = cum[n] || 1;
-    const L = 44, R = 10, T = 12, stripH = 30, B = stripH + 30;
-    const pw = w - L - R, ph = h - T - B;
-    pctx.clearRect(0, 0, w, h);
-    pctx.font = '11px "IBM Plex Mono", ui-monospace, monospace';
-    pctx.fillStyle = col.muted;
-    pctx.strokeStyle = col.line;
-    pctx.lineWidth = 1;
-    // grid and axis
-    for (let j = 0; j <= 4; j++) {
-      const y = T + ph * j / 4;
-      pctx.beginPath(); pctx.moveTo(L, y); pctx.lineTo(L + pw, y); pctx.stroke();
-    }
-    pctx.textAlign = 'right';
-    pctx.fillText('P in', L - 6, T + 4);
-    pctx.fillText('P out', L - 6, T + ph + 4);
-    pctx.save(); pctx.translate(12, T + ph / 2); pctx.rotate(-Math.PI / 2); pctx.textAlign = 'center'; pctx.fillText('pressure', 0, 0); pctx.restore();
-    // profile, coloured by region
-    pctx.lineWidth = 2.5; pctx.lineCap = 'round';
-    for (let i = 0; i < n; i++) {
-      const x0 = L + pw * i / n, x1 = L + pw * (i + 1) / n;
-      const y0 = T + ph * cum[i] / total, y1 = T + ph * cum[i + 1] / total;
-      pctx.strokeStyle = hex[kinds[i]];
-      pctx.beginPath(); pctx.moveTo(x0, y0); pctx.lineTo(x1, y1); pctx.stroke();
-    }
-    // channel strip with the bubbles
-    const sy = T + ph + 12, sx = (x) => L + pw * x / LCH;
-    pctx.lineWidth = 1; pctx.strokeStyle = hex.wall;
-    pctx.fillStyle = hex.slug; pctx.globalAlpha = 0.18;
-    pctx.fillRect(L, sy, pw, stripH - 12);
-    pctx.globalAlpha = 1;
-    pctx.strokeRect(L, sy, pw, stripH - 12);
-    pctx.save();
-    pctx.beginPath(); pctx.rect(L, sy - 2, pw, stripH - 8); pctx.clip();
-    for (const b of ext) {
-      const x0 = sx(b.xt), x1 = sx(b.xh), cl = pw * LC / LCH, hh = stripH - 18;
-      pctx.fillStyle = hex.caps;
-      pctx.beginPath(); pctx.ellipse(x0 + cl, sy + 3 + hh / 2, cl, hh / 2, 0, Math.PI / 2, Math.PI * 1.5); pctx.fill();
-      pctx.beginPath(); pctx.ellipse(x1 - cl, sy + 3 + hh / 2, cl, hh / 2, 0, -Math.PI / 2, Math.PI / 2); pctx.fill();
-      pctx.fillStyle = hex.body;
-      pctx.fillRect(x0 + cl, sy + 3, Math.max(0, x1 - x0 - 2 * cl), hh);
-    }
-    pctx.restore();
-    pctx.fillStyle = col.muted; pctx.textAlign = 'left';
-    pctx.fillText('inlet', L, h - 6);
-    pctx.textAlign = 'right';
-    pctx.fillText('outlet', L + pw, h - 6);
-    pctx.textAlign = 'center';
-    pctx.fillText('position along the channel →', L + pw / 2, h - 6);
-    // shares
-    const pct = (v) => Math.round(100 * v / total);
-    const nIn = ext.filter((b) => b.xh > 0 && b.xt < LCH).length;
-    $('#shares').innerHTML =
-      '<span><span class="sw" style="background:' + hex.slug + '"></span>slugs ' + pct(tot.slug) + ' %</span>' +
-      '<span><span class="sw" style="background:' + hex.body + '"></span>bodies ' + pct(tot.body) + ' %</span>' +
-      '<span><span class="sw" style="background:' + hex.caps + '"></span>caps ' + pct(tot.caps) + ' %</span>' +
-      '<span>of ΔP<sub>Total</sub> · n = ' + nIn + ' bubble' + (nIn === 1 ? '' : 's') + ' in the channel</span>';
-  }
 
   // ---------------- views ----------------
   const VIEWS = {
@@ -861,24 +700,6 @@ footer.notes a { color: var(--accent); }
     labelRenderer.domElement.style.display = state.labels ? '' : 'none';
   });
 
-  // modes
-  function setMode(mode) {
-    state.mode = mode;
-    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    $('#mode-note').innerHTML = MODES[mode].note;
-    for (let i = 0; i < NP; i++) rollFate(i);
-  }
-  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
-  // aspect ratio
-  $('#hw').addEventListener('input', (e) => {
-    const old = state.hw;
-    state.hw = parseFloat(e.target.value);
-    $('#hw-out').textContent = state.hw.toFixed(2) + ' · a = ' + aFromHW(state.hw).toFixed(1);
-    const f = state.hw / old;
-    for (let i = 0; i < NP; i++) { P.y[i] *= f; P.ty[i] *= f; }
-    buildBubbles(); buildChannel(); drawXsec();
-  });
 
   // ---------------- sizing ----------------
   function resize() {
@@ -887,10 +708,8 @@ footer.notes a { color: var(--accent); }
     labelRenderer.setSize(w, h);
     camera.aspect = w / Math.max(h, 1);
     camera.updateProjectionMatrix();
-    sizePlot();
   }
   new ResizeObserver(resize).observe(stage);
-  new ResizeObserver(sizePlot).observe(plot.parentElement);
 
   // theme changes
   function onTheme() { readColors(); applySelection(); drawXsec(); }
@@ -962,7 +781,6 @@ footer.notes a { color: var(--accent); }
     controls.update();
     renderer.render(scene, camera);
     if (state.labels) labelRenderer.render(scene, camera);
-    drawPlot(ext);
     requestAnimationFrame(frame);
   }
 
@@ -971,11 +789,341 @@ footer.notes a { color: var(--accent); }
   buildChannel();
   seedParticles();
   readColors();
-  setMode('none');
   if (reduceMotion) { $('#play').setAttribute('aria-pressed', 'false'); $('#play').textContent = 'Paused'; }
   resize();
   drawXsec();
   goView('oblique', true);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// ---------------- the whole device (Fig. 2A), animated top view ----------------
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const box = document.getElementById('device');
+  const svg = document.getElementById('dev-svg');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Layout in "landscape" world units. The channel is 12 units wide (100 µm); lengths are not to scale.
+  const CW = 12, GW = 8.4;                 // liquid channel 100 µm, gas channel 70 µm at the junction
+  const JX = 330, JY = 230;                // T-junction
+  const YM = 400;                          // portrait mapping: x' = YM - y, y' = x
+  function serpentine() {
+    let d = 'M 960 230 L 1010 230 L 1010 140';
+    let x = 1010;
+    for (let k = 0; k < 8; k++) {
+      x += 30;
+      const a = k % 2 === 0 ? 140 : 320, b = k % 2 === 0 ? 320 : 140;
+      d += ' L ' + x + ' ' + a + ' L ' + x + ' ' + b;
+    }
+    return d + ' L 1280 140 L 1280 230 L 1322 230';
+  }
+  const SEG = {
+    liqStub: 'M 66 230 L 84 230',
+    feed: 'M 150 230 L ' + JX + ' ' + JY,
+    main: 'M ' + JX + ' ' + JY + ' L 440 230',
+    b1: 'M 440 230 C 470 230 470 160 500 160 L 900 160 C 930 160 930 230 960 230',
+    b2: 'M 440 230 C 470 230 470 300 500 300 L 900 300 C 930 300 930 230 960 230',
+    out: serpentine(),
+    gasStub: 'M ' + JX + ' 52 L ' + JX + ' 64',
+    gas: 'M ' + JX + ' 124 L ' + JX + ' ' + (JY - CW / 2)
+  };
+  const LIQ_FILTER = [84, 200, 150, 260], GAS_FILTER = [300, 64, 360, 124];
+  const LIQ_IN = [48, 230], GAS_IN = [JX, 34], OUTLET = [1344, 230], PORT_R = 19;
+  const BOUNDS = [-190, -90, 1400, 410], PBOUNDS = [-190, -90, 1500, 410];  // drawing plus room for the labels
+
+  const LABELS = [
+    { id: 'pump', at: [-44, 230], off: [-8, 0], lines: ['Syringe pump', '0.1–1.0 mL/h'] },
+    { id: 'liq', at: [117, 262], off: [0, 10], lines: ['Liquid inlet', '+ filter'] },
+    { id: 'n2', at: [JX, -44], off: [0, -8], lines: ['N₂, 1–20 psi'], pat: [JX - 24, 34], poff: [-8, 0], plines: ['Gas inlet', '+ filter', 'N₂, 1–20 psi'] },
+    { id: 'gas', at: [362, 94], off: [10, 0], lines: ['Gas inlet', '+ filter'], landscapeOnly: true },
+    { id: 'tj', at: [JX, 238], off: [0, 12], lines: ['T-junction:', 'bubbles pinch off'] },
+    { id: 'cam', at: [560, 122], off: [0, -6], lines: ['CCD camera view'] },
+    { id: 'b1', at: [760, 152], off: [0, -4], lines: ['Branch 1'] },
+    { id: 'b2', at: [760, 308], off: [0, 6], lines: ['Branch 2'] },
+    { id: 'res', at: [1145, 132], off: [0, -8], lines: ['Fluidic resistor'] },
+    { id: 'out', at: [1344, 252], off: [0, 8], lines: ['Outlet'] }
+  ];
+
+  // ---- static drawing ----
+  let G, gBub, gLab, gOutlet;
+  const P = {};            // measured path elements
+  const flows = [];        // moving dash overlays
+  function build(portrait) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    G = el('g', portrait ? { transform: 'matrix(0 1 -1 0 ' + YM + ' 0)' } : {}, svg);
+    el('rect', { class: 'cam', x: 478, y: 126, width: 444, height: 208, rx: 8, 'stroke-width': 1.6 }, G);
+    const liquidSegs = ['liqStub', 'feed', 'main', 'b1', 'b2', 'out'];
+    for (const s of liquidSegs) P[s] = el('path', { d: SEG[s], class: 'wall', 'stroke-width': CW + 4 }, G);
+    for (const s of ['gasStub', 'gas']) el('path', { d: SEG[s], class: 'wall', 'stroke-width': GW + 4 }, G);
+    const filter = (r, gas) => {
+      el('rect', { class: 'filt' + (gas ? ' g' : ''), x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], rx: 4, 'stroke-width': 2 }, G);
+      for (let x = r[0] + 9; x <= r[2] - 6; x += 12) for (let y = r[1] + 9; y <= r[3] - 6; y += 12)
+        el('rect', { class: 'post', x: x - 3, y: y - 3, width: 6, height: 6 }, G);
+    };
+    filter(LIQ_FILTER, false); filter(GAS_FILTER, true);
+    for (const s of liquidSegs) el('path', { d: SEG[s], class: 'liq', 'stroke-width': CW }, G);
+    for (const s of ['gasStub', 'gas']) el('path', { d: SEG[s], class: 'gasc', 'stroke-width': GW }, G);
+    el('circle', { class: 'port', cx: LIQ_IN[0], cy: LIQ_IN[1], r: PORT_R, 'stroke-width': 2.5 }, G);
+    el('circle', { class: 'port gasport', cx: GAS_IN[0], cy: GAS_IN[1], r: PORT_R, 'stroke-width': 2.5 }, G);
+    flows.length = 0;
+    for (const s of ['feed', 'main', 'b1', 'b2', 'out']) flows.push({ seg: s, e: el('path', { d: SEG[s], class: 'flow', 'stroke-width': 2.2 }, G), ph: 0 });
+    flows.push({ seg: 'gas', e: el('path', { d: SEG.gas, class: 'gflow', 'stroke-width': 1.8 }, G), ph: 0 });
+    gBub = el('g', {}, G);
+    gOutlet = el('circle', { class: 'port', cx: OUTLET[0], cy: OUTLET[1], r: PORT_R, 'stroke-width': 2.5 }, G);
+    // supply arrows
+    el('path', { class: 'arrow', d: 'M -40 230 L 18 230', 'stroke-width': 2 }, G);
+    el('path', { class: 'arrowhead', d: 'M 26 230 L 14 224 L 14 236 Z' }, G);
+    el('path', { class: 'arrow', d: 'M ' + JX + ' -40 L ' + JX + ' 4', 'stroke-width': 2 }, G);
+    el('path', { class: 'arrowhead', d: 'M ' + JX + ' 12 L ' + (JX - 6) + ' 0 L ' + (JX + 6) + ' 0 Z' }, G);
+    gLab = el('g', { class: 'labels' }, svg);
+    for (const L of LABELS) L.e = el('text', {}, gLab);
+    for (const b of bubbles) b.g = null;
+    if (forming) forming.g = null;
+    measure();
+  }
+
+  // ---- routes: main + branch k + out, sampled every unit ----
+  let Lm = 0, Lb = 0, Lo = 0, TOTAL = 0;
+  const route = {};
+  function sample(p) {
+    const L = p.getTotalLength(), n = Math.max(1, Math.round(L)), a = new Float32Array((n + 1) * 2);
+    for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n); a[2 * i] = q.x; a[2 * i + 1] = q.y; }
+    return { n, a };
+  }
+  function measure() {
+    if (TOTAL) return;
+    const m = sample(P.main), r1 = sample(P.b1), r2 = sample(P.b2), o = sample(P.out);
+    Lm = m.n; Lb = Math.min(r1.n, r2.n); Lo = o.n; TOTAL = Lm + Lb + Lo;
+    for (const [k, br] of [[1, r1], [2, r2]]) {
+      const a = new Float32Array((TOTAL + 1) * 2);
+      a.set(m.a.subarray(0, (Lm + 1) * 2), 0);
+      for (let i = 1; i <= Lb; i++) { const j = Math.round(i * br.n / Lb); a[2 * (Lm + i)] = br.a[2 * j]; a[2 * (Lm + i) + 1] = br.a[2 * j + 1]; }
+      a.set(o.a.subarray(2, (Lo + 1) * 2), (Lm + Lb + 1) * 2);
+      route[k] = a;
+    }
+  }
+  function at(k, s) { const a = route[k || 1], i = clamp(Math.round(s), 0, TOTAL); return [a[2 * i], a[2 * i + 1]]; }
+
+  // ---- bubbles ----
+  const V0 = 70, VF = 42, GAP = 14, R = 5, RB = 0.5;
+  const bubbles = [];
+  let forming = null, wait = 0.3, nextBranch = 1, playing = !reduceMotion;
+  const count = { 1: 0, 2: 0 };
+  function counts() {
+    count[1] = count[2] = 0;
+    for (const b of bubbles) if (b.k && b.s > Lm && b.s - b.len < Lm + Lb) count[b.k]++;
+  }
+  function speeds() {
+    const R1 = 1 + RB * count[1], R2 = 1 + RB * count[2];
+    return { 1: V0 * R2 / (R1 + R2), 2: V0 * R1 / (R1 + R2) };
+  }
+  function choose() {
+    counts();
+    const R1 = 1 + RB * count[1], R2 = 1 + RB * count[2];
+    let k = R1 < R2 ? 1 : R2 < R1 ? 2 : nextBranch;
+    nextBranch = k === 1 ? 2 : 1;
+    return k;
+  }
+  function step(dt) {
+    counts();
+    const v = speeds(), LEND = Lm + Lb;
+    const sorted = bubbles.slice().sort((a, b) => b.s - a.s);
+    let lastOut = null, mainTail = null;
+    const lastBr = { 1: null, 2: null };
+    for (const b of sorted) {
+      let ns, lim = Infinity;
+      if (b.s >= LEND) {
+        ns = b.s + V0 * dt;
+        if (lastOut) lim = lastOut.s - lastOut.len - GAP;
+      } else if (b.s >= Lm) {
+        ns = b.s + v[b.k] * dt;
+        if (lastBr[b.k]) lim = lastBr[b.k].s - lastBr[b.k].len - GAP;
+        if (ns >= LEND && lastOut) lim = Math.min(lim, lastOut.s - lastOut.len - GAP);
+      } else {
+        ns = b.s + V0 * dt;
+        if (mainTail !== null) lim = mainTail - GAP;
+        if (ns >= Lm) {
+          if (!b.k) b.k = choose();
+          if (lastBr[b.k]) lim = Math.min(lim, lastBr[b.k].s - lastBr[b.k].len - GAP);
+        }
+      }
+      b.s = Math.max(b.s, Math.min(ns, lim));
+      const t = b.s - b.len;
+      if (b.s >= LEND) lastOut = b;
+      if (b.k && b.s >= Lm && t < LEND) lastBr[b.k] = b;
+      if (t < Lm) mainTail = t;
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].s - bubbles[i].len > TOTAL + 2) { if (bubbles[i].g) bubbles[i].g.remove(); bubbles.splice(i, 1); }
+    // the bubble growing at the T-junction
+    const room = mainTail === null ? Infinity : mainTail - GAP;
+    if (forming) {
+      forming.s = Math.min(forming.s + VF * dt, forming.len, room);
+      if (forming.s >= forming.len - 0.01) { bubbles.push(forming); forming = null; wait = 0.25 + Math.random() * 0.5; }
+    } else {
+      wait -= dt;
+      if (wait <= 0 && room > 2 * R) forming = { s: 0.5, len: 36 + Math.random() * 48, k: 0, g: null };
+    }
+    for (const f of flows) {
+      const sp = f.seg === 'b1' ? v[1] : f.seg === 'b2' ? v[2] : f.seg === 'gas' ? (forming ? VF : 0) : V0;
+      f.ph += sp * dt;
+      f.e.style.strokeDashoffset = String(-f.ph % 160);
+    }
+  }
+  function drawBubble(b) {
+    if (!b.g) {
+      b.g = el('g', {}, gBub);
+      b.body = el('polyline', { class: 'bbody', 'stroke-width': 2 * R }, b.g);
+      b.c1 = el('circle', { class: 'bcap', r: R }, b.g);
+      b.c2 = el('circle', { class: 'bcap', r: R }, b.g);
+    }
+    const s0 = Math.max(0, b.s - b.len) + R, s1 = Math.min(TOTAL, b.s) - R;
+    if (s1 <= s0) { b.g.setAttribute('visibility', 'hidden'); return; }
+    b.g.removeAttribute('visibility');
+    const pts = [];
+    for (let s = s0; s < s1; s += 3) pts.push(at(b.k, s).join(','));
+    pts.push(at(b.k, s1).join(','));
+    b.body.setAttribute('points', pts.join(' '));
+    const p0 = at(b.k, s0), p1 = at(b.k, s1);
+    b.c1.setAttribute('cx', p0[0]); b.c1.setAttribute('cy', p0[1]);
+    b.c2.setAttribute('cx', p1[0]); b.c2.setAttribute('cy', p1[1]);
+  }
+
+  // ---- view: pan and zoom through the viewBox ----
+  let portrait = null, view = null, k = 1, fitW = 1;
+  const map = (x, y) => portrait ? [YM - y, x] : [x, y];
+  function bounds() {
+    const B = portrait ? PBOUNDS : BOUNDS, a = map(B[0], B[1]), b = map(B[2], B[3]);
+    return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  }
+  function fit() {
+    const cw = box.clientWidth, ch = box.clientHeight;
+    if (!cw || !ch) return;
+    const bb = bounds(), bw = bb[2] - bb[0], bh = bb[3] - bb[1];
+    k = Math.max(bw / cw, bh / ch);
+    fitW = cw * k;
+    view = { x: (bb[0] + bb[2]) / 2 - cw * k / 2, y: (bb[1] + bb[3]) / 2 - ch * k / 2, w: cw * k, h: ch * k };
+    apply();
+  }
+  function apply() {
+    k = view.w / box.clientWidth;
+    svg.setAttribute('viewBox', view.x + ' ' + view.y + ' ' + view.w + ' ' + view.h);
+    layoutLabels();
+  }
+  function zoomAt(f, px, py) {
+    const nw = clamp(view.w * f, 140, fitW * 2.5), g = nw / view.w;
+    const wx = view.x + px * k, wy = view.y + py * k;
+    view.w = nw; view.h *= g;
+    view.x = wx - px * k * g; view.y = wy - py * k * g;
+    apply();
+  }
+  function resize() {
+    const p = box.clientWidth < 640;
+    if (p !== portrait) { portrait = p; build(p); fit(); return; }
+    if (!view) return fit();
+    const cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+    view.w = box.clientWidth * k; view.h = box.clientHeight * k;
+    view.x = cx - view.w / 2; view.y = cy - view.h / 2;
+    apply();
+  }
+
+  // ---- labels stay the same size on screen ----
+  let labelKey = '';
+  function layoutLabels() {
+    const fs = 12.5 * k, lh = 1.22 * fs;
+    gLab.setAttribute('font-size', fs);
+    gLab.setAttribute('stroke-width', 3.5 * k);
+    for (const L of LABELS) {
+      const A = (portrait && L.pat) || L.at, [ax, ay] = map(A[0], A[1]);
+      let [dx, dy] = (portrait && L.poff) || L.off;
+      if (portrait) [dx, dy] = [-dy, dx];
+      dx *= k; dy *= k;
+      const t = L.e;
+      if (portrait && L.landscapeOnly) { t.setAttribute('visibility', 'hidden'); continue; }
+      t.removeAttribute('visibility');
+      const nb = L.id === 'b1' ? count[1] : count[2];
+      const nbs = nb + (nb === 1 ? ' bubble' : ' bubbles');
+      const lines = L.id === 'b1' || L.id === 'b2' ? (portrait ? [L.lines[0], nbs] : [L.lines[0] + ' · ' + nbs]) : (portrait && L.plines) || L.lines;
+      let anchor = 'middle', y0;
+      if (Math.abs(dx) > Math.abs(dy)) { anchor = dx > 0 ? 'start' : 'end'; y0 = ay + dy - (lines.length - 1) * lh / 2 + 0.35 * fs; }
+      else if (dy < 0) y0 = ay + dy - (lines.length - 1) * lh;
+      else y0 = ay + dy + 0.8 * fs;
+      t.setAttribute('text-anchor', anchor);
+      while (t.firstChild) t.removeChild(t.firstChild);
+      lines.forEach((s, i) => { const sp = el('tspan', { x: ax + dx, y: y0 + i * lh }, t); sp.textContent = s; });
+    }
+    labelKey = count[1] + ',' + count[2];
+  }
+
+  // ---- pointer: drag to pan, pinch or wheel to zoom ----
+  const ptr = new Map();
+  let pinch = null;
+  function pinchState() {
+    const [a, b] = [...ptr.values()], r = box.getBoundingClientRect();
+    return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top };
+  }
+  box.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    box.setPointerCapture(e.pointerId);
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    box.classList.add('grabbing');
+    if (ptr.size === 2) pinch = pinchState();
+  });
+  box.addEventListener('pointermove', (e) => {
+    const p = ptr.get(e.pointerId);
+    if (!p || !view) return;
+    if (ptr.size === 1) {
+      view.x -= (e.clientX - p.x) * k; view.y -= (e.clientY - p.y) * k;
+      p.x = e.clientX; p.y = e.clientY;
+      apply();
+    } else if (ptr.size === 2) {
+      p.x = e.clientX; p.y = e.clientY;
+      const s = pinchState();
+      view.x -= (s.mx - pinch.mx) * k; view.y -= (s.my - pinch.my) * k;
+      zoomAt(pinch.d / s.d, s.mx, s.my);
+      pinch = s;
+    }
+  });
+  const up = (e) => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; if (!ptr.size) box.classList.remove('grabbing'); };
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', (e) => {
+    if (!view) return;
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    zoomAt(Math.exp(e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  document.getElementById('d-in').addEventListener('click', () => zoomAt(1 / 1.4, box.clientWidth / 2, box.clientHeight / 2));
+  document.getElementById('d-out').addEventListener('click', () => zoomAt(1.4, box.clientWidth / 2, box.clientHeight / 2));
+  document.getElementById('d-fit').addEventListener('click', fit);
+  const playBtn = document.getElementById('d-play');
+  function setPlaying(on) { playing = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.textContent = on ? 'Moving' : 'Paused'; }
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  setPlaying(playing);
+
+  // ---- loop ----
+  new ResizeObserver(resize).observe(box);
+  resize();
+  // start with the loop already filled, so the first view is not empty
+  for (let i = 0; i < 900 && TOTAL; i++) step(1 / 30);
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing && TOTAL) step(dt);
+    for (const b of bubbles) drawBubble(b);
+    if (forming) drawBubble(forming);
+    if (labelKey !== count[1] + ',' + count[2]) layoutLabels();
+    requestAnimationFrame(frame);
+  }
   requestAnimationFrame(frame);
 })();
 </script>
